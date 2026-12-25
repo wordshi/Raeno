@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raeno | Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #0a0a0a; color: #ffffff; font-family: 'Poppins', sans-serif; margin: 0; padding-bottom: 100px; }
+        
+        /* Animation pour alterner entre IMG_1827.jpeg et IMG_1830.jpeg toutes les 5 secondes */
+        @keyframes slideImages {
+            0%, 45% { background-image: url('IMG_1827.jpeg'); }
+            50%, 95% { background-image: url('IMG_1830.jpeg'); }
+            100% { background-image: url('IMG_1827.jpeg'); }
+        }
+
+        .header-image { 
+            background-image: url('IMG_1827.jpeg');
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-size: cover; 
+            height: 200px; 
+            position: relative; 
+            padding: 15px; 
+            animation: slideImages 10s infinite; 
+            transition: background-image 0.5s ease-in-out;
+        }
+        
+        .lv-badge { background: #2563eb; color: white; padding: 2px 15px; border-radius: 20px; font-size: 14px; font-weight: bold; display: inline-block; }
+        .blue-logo { width: 55px; height: 55px; background: rgba(37, 99, 235, 0.2); backdrop-filter: blur(5px); border: 2px solid #2563eb; border-radius: 50%; position: absolute; right: 20px; top: 30px; }
+        .balance-section { display: grid; grid-template-columns: 1fr 1fr; padding: 25px 20px; background: #0a0a0a; }
+        .icon-menu { display: grid; grid-template-columns: repeat(3, 1fr); background: #111827; border-top: 1px solid #1f2937; border-bottom: 1px solid #1f2937; padding: 15px 0; }
+        .icon-item { text-align: center; cursor: pointer; }
+        .icon-item i { font-size: 32px; color: #3b82f6; display: block; margin-bottom: 5px; }
+        .icon-item span { font-size: 11px; color: #e5e7eb; font-weight: 500; }
+        
+        .promo-banner { 
+            margin: 20px; 
+            background-image: url('IMG_1830.jpeg');
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-size: cover; 
+            height: 110px; 
+            border-radius: 20px; 
+            position: relative; 
+            display: flex; 
+            align-items: center; 
+            justify-content: flex-end; 
+            padding-right: 25px; 
+            border: 1px solid #1f2937;
+            animation: slideImages 10s infinite; 
+            animation-delay: 5s; 
+            transition: background-image 0.5s ease-in-out;
+        }
+        
+        .btn-aller { background: #2563eb; color: white; padding: 6px 22px; border-radius: 15px; font-size: 13px; font-weight: bold; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4); transition: all 0.2s; }
+        .btn-aller:active { scale: 0.95; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0a0a0a; display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #1f2937; z-index: 1000; }
+        .nav-link { text-align: center; color: #9ca3af; font-size: 11px; text-decoration: none; }
+        .nav-link.active { color: #3b82f6; }
+        .nav-link i { font-size: 24px; display: block; margin-bottom: 2px; }
+        #modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 2000; backdrop-filter: blur(5px); }
+
+        /* Style calligraphique pour l'annonce */
+        .calligraphic-text {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 11px;
+            line-height: 1.6;
+            color: #d1d5db;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Modal d'accueil -->
+    <div id="modal">
+        <div class="bg-[#111827] border border-blue-600/40 rounded-[2.5rem] w-[90%] max-w-sm overflow-hidden shadow-2xl">
+            <div class="bg-[#2563eb] py-5 text-center">
+                <h2 class="text-white font-black text-xl uppercase tracking-widest">RAENO</h2>
+            </div>
+            <div class="p-8">
+                <!-- Texte calligraphique en petits caractères -->
+                <p class="calligraphic-text mb-6 text-justify">
+                    La plateforme officielle <span class="font-bold text-blue-500 not-italic">Raeno</span>, reconnue pour ses téléphones et smartphones, est désormais lancée en République Démocratique du Congo. Elle offre l’opportunité exclusive de générer des revenus journaliers durables sur une période d'exploitation de <span class="font-bold text-white not-italic">10 ans</span> grâce à la location d'appareils et serveurs spécialisés.
+                    <br><br>
+                    Pour toute assistance, notre service client reste joignable via le groupe WhatsApp officiel.
+                </p>
+                <a href="https://chat.whatsapp.com/DJqsp1MWAky5t1ziM4xEKS?s=cl&p=i&mlu=4&ilr=4&iam=2" target="_blank" class="block w-full bg-[#25D366] text-white font-black py-4 rounded-2xl mb-4 text-center shadow-lg uppercase text-xs">
+                    <i class="fab fa-whatsapp mr-2 text-base"></i> Rejoindre le Groupe WhatsApp
+                </a>
+                <button onclick="document.getElementById('modal').style.display='none'" class="w-full text-[10px] font-black text-gray-400 uppercase tracking-widest hover:text-blue-500">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- En-tête -->
+    <div class="header-image">
+        <div class="flex items-center gap-1">
+            <span class="text-white text-xl font-bold">+</span>
+            <div class="lv-badge" id="userLevel">Lv1</div>
+        </div>
+        <div class="blue-logo"></div>
+    </div>
+
+    <!-- Sections des soldes -->
+    <div class="balance-section">
+        <div>
+            <h3 class="text-2xl font-black text-white" id="userBalance">... CDF</h3>
+            <p class="text-gray-400 text-[10px] font-bold uppercase tracking-wider mt-1">Solde du Compte</p>
+        </div>
+        <div class="text-right">
+            <h3 class="text-2xl font-black text-blue-500" id="userIncome">... CDF</h3>
+            <p class="text-gray-400 text-[10px] font-bold uppercase tracking-wider mt-1">Revenu Cumulé</p>
+        </div>
+    </div>
+
+    <!-- Menu d'actions rapides -->
+    <div class="icon-menu">
+        <div class="icon-item" onclick="window.location.href='recharge.html'">
+            <i class="fa-solid fa-sack-dollar"></i> <span>Recharger</span>
+        </div>
+        <div class="icon-item" onclick="window.location.href='retrait.html'">
+            <i class="fa-solid fa-money-bill-transfer"></i> <span>Retirer</span>
+        </div>
+        <div class="icon-item" onclick="window.location.href='historique.html'">
+            <i class="fa-solid fa-clipboard-list"></i> <span>Historique</span>
+        </div>
+    </div>
+
+    <!-- Bannière publicitaire produit -->
+    <div class="promo-banner">
+        <button class="btn-aller" onclick="window.location.href='produit.html'">Aller</button>
+    </div>
+
+    <!-- Grand texte ajouté tout en bas -->
+    <div class="px-5 py-6 my-4 mx-4 bg-[#111827] border border-[#1f2937] rounded-3xl">
+        <h4 class="text-xs font-black uppercase text-blue-500 mb-2 tracking-widest"><i class="fa-solid fa-circle-info mr-1"></i> Historique et Présentation RAENO</h4>
+        <p class="text-xs text-gray-300 leading-relaxed text-justify font-medium">
+            Fondée sur l'excellence technologique et l'innovation mobile, la marque RAENO s'impose dans la conception et la distribution de téléphones mobiles, de smartphones accessibles et d'équipements connectés durables. Depuis son expansion stratégique et son lancement en République Démocratique du Congo, RAENO offre à ses partenaires et utilisateurs une opportunité unique et sécurisée de fructifier leurs capitaux à travers des contrats d'exploitation à long terme étalés sur 10 ans. Chaque utilisateur dispose d'un espace de gestion transparent, lui permettant de suivre en temps réel l'évolution de ses investissements, la récolte de ses revenus journaliers, ainsi que l'historique complet de toutes ses transactions financières (recharges, retraits et commissions d'équipe). Notre engagement repose sur la fiabilité, la rentabilité à long terme et un support technique disponible à tout moment pour accompagner notre communauté vers l'indépendance financière.
+        </p>
+    </div>
+
+    <!-- Barre de navigation inférieure -->
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-link active"><i class="fa-solid fa-house"></i><span>Accueil</span></a>
+        <a href="produit.html" class="nav-link"><i class="fa-solid fa-server"></i><span>Produits</span></a>
+        <a href="equipe.html" class="nav-link"><i class="fa-solid fa-users"></i><span>Équipe</span></a>
+        <a href="compte.html" class="nav-link"><i class="fa-solid fa-user"></i><span>Mon compte</span></a>
+    </nav>
+
+    <script>
+        const session = JSON.parse(localStorage.getItem('sonny_session'));
+        const dbURL = "https://sonyy-9b565-default-rtdb.firebaseio.com";
+
+        if(!session) { window.location.href = "index.html"; }
+
+        async function syncAndCollect() {
+            try {
+                const uRes = await fetch(`${dbURL}/utilisateurs/${session.firebaseId}.json`);
+                const user = await uRes.json();
+
+                if(!user) {
+                    localStorage.clear();
+                    window.location.href = "index.html";
+                    return;
+                }
+
+                const iRes = await fetch(`${dbURL}/investissements/${session.firebaseId}.json`);
+                const products = await iRes.json();
+
+                let totalGainToCredit = 0;
+                let hasUpdates = false;
+
+                if (products) {
+                    const now = new Date();
+                    for (let key in products) {
+                        const prod = products[key];
+                        const lastCollect = new Date(prod.dernierCollecte);
+                        const expiry = new Date(prod.expireLe);
+
+                        if (now < expiry) {
+                            const diffHours = (now - lastCollect) / (1000 * 60 * 60);
+                            
+                            if (diffHours >= 24) {
+                                const days = Math.floor(diffHours / 24);
+                                totalGainToCredit += prod.gainJournalier * days;
+                                
+                                const nextCollectDate = new Date(lastCollect.getTime() + (days * 24 * 60 * 60 * 1000));
+                                await fetch(`${dbURL}/investissements/${session.firebaseId}/${key}.json`, {
+                                    method: 'PATCH',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ dernierCollecte: nextCollectDate.toISOString() })
+                                });
+                                hasUpdates = true;
+                            }
+                        }
+                    }
+                }
+
+                let finalSolde = user.solde || 0;
+                let finalIncome = user.revenuCumule || 0;
+
+                if (totalGainToCredit > 0) {
+                    finalSolde += totalGainToCredit;
+                    finalIncome += totalGainToCredit;
+                    
+                    await fetch(`${dbURL}/utilisateurs/${session.firebaseId}.json`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ solde: finalSolde, revenuCumule: finalIncome })
+                    });
+                    alert(`Gains du jour récupérés : +${totalGainToCredit.toLocaleString()} CDF`);
+                }
+
+                document.getElementById('userBalance').innerText = finalSolde.toLocaleString() + " CDF";
+                document.getElementById('userIncome').innerText = finalIncome.toLocaleString() + " CDF";
+
+                if(user.level) {
+                    document.getElementById('userLevel').innerText = user.level;
+                }
+
+            } catch (e) { console.error("Erreur de synchro", e); }
+        }
+
+        window.onload = syncAndCollect;
+    </script>
+</body>
+</html>
