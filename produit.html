@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raeno | VIP Investissement</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #0a0a0a; color: #ffffff; font-family: 'Poppins', sans-serif; padding-bottom: 120px; }
+        .vip-card { background: #111827; border-radius: 20px; overflow: hidden; margin-bottom: 20px; border: 1px solid #1f2937; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
+        .vip-img { width: 100%; height: 210px; object-fit: cover; background-color: #0f172a; }
+        .btn-buy { background: #2563eb; color: white; width: 100%; padding: 15px; border-radius: 15px; font-weight: 900; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; transition: all 0.2s; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35); }
+        .btn-buy:active { scale: 0.95; }
+        .btn-buy:disabled { background: #1e3a8a; opacity: 0.7; cursor: not-allowed; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0a0a0a; display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid #1f2937; z-index: 1000; }
+    </style>
+</head>
+<body class="p-4">
+
+    <!-- En-tête avec Compteur Dynamique -->
+    <div class="mb-6 pt-4 flex justify-between items-start">
+        <div>
+            <h1 class="text-3xl font-black tracking-tight uppercase text-white">RAE<span class="text-blue-500">NO</span></h1>
+            <p class="text-gray-400 text-[10px] font-bold uppercase tracking-widest mt-1">Cycle de revenus : 22 Jours</p>
+        </div>
+        <!-- Compteur de produits possédés -->
+        <div class="bg-[#111827] border border-blue-600/40 rounded-2xl p-3 text-center min-w-[105px]">
+            <span id="product-count" class="block text-2xl font-black text-blue-500">...</span>
+            <span class="text-[9px] uppercase font-bold text-gray-400">Mes Produits</span>
+        </div>
+    </div>
+
+    <!-- Bouton d'accès rapide vers mes investissements -->
+    <div class="mb-6">
+        <button type="button" onclick="window.location.href='mes_produits.html'" class="w-full bg-[#111827] border border-blue-600/40 text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-all">
+            <i class="fa-solid fa-mobile-screen-button text-blue-500"></i> Voir mes appareils & Récolter
+        </button>
+    </div>
+
+    <!-- Conteneur des cartes VIP -->
+    <div id="vip-container"></div>
+
+    <!-- Barre de navigation inférieure -->
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="flex flex-col items-center text-gray-400">
+            <i class="fa-solid fa-house text-xl"></i><span class="text-[10px] font-bold mt-1">Accueil</span>
+        </a>
+        <a href="produit.html" class="flex flex-col items-center text-blue-500">
+            <i class="fa-solid fa-server text-xl"></i><span class="text-[10px] font-bold mt-1">Produits</span>
+        </a>
+        <a href="equipe.html" class="flex flex-col items-center text-gray-400">
+            <i class="fa-solid fa-users text-xl"></i><span class="text-[10px] font-bold mt-1">Équipe</span>
+        </a>
+        <a href="compte.html" class="flex flex-col items-center text-gray-400">
+            <i class="fa-solid fa-user text-xl"></i><span class="text-[10px] font-bold mt-1">Compte</span>
+        </a>
+    </nav>
+
+    <script>
+        const CYCLE_DAYS = 22;
+        const DAY_MS = 24 * 60 * 60 * 1000;
+
+        // Taux de commissions de parrainage sur 3 niveaux (modifiable ici si besoin)
+        const COMM_RATES = {
+            lv1: 0.20, // 20%
+            lv2: 0.02, // 2%
+            lv3: 0.01  // 1%
+        };
+
+        // 8% par jour de VIP 1 à VIP 5, et 10% par jour de VIP 6 à VIP 12
+        const vipData = [
+            { id: 1,  img: "IMG_1815.jpeg", price: 18000,   rate: 0.08 },
+            { id: 2,  img: "IMG_1816.jpeg", price: 35000,   rate: 0.08 },
+            { id: 3,  img: "IMG_1817.jpeg", price: 50000,   rate: 0.08 },
+            { id: 4,  img: "IMG_1818.jpeg", price: 75000,   rate: 0.08 },
+            { id: 5,  img: "IMG_1819.jpeg", price: 100000,  rate: 0.08 },
+            { id: 6,  img: "IMG_1820.jpeg", price: 150000,  rate: 0.10 },
+            { id: 7,  img: "IMG_1821.jpeg", price: 300000,  rate: 0.10 },
+            { id: 8,  img: "IMG_1822.jpeg", price: 500000,  rate: 0.10 },
+            { id: 9,  img: "IMG_1823.jpeg", price: 800000,  rate: 0.10 },
+            { id: 10, img: "IMG_1824.jpeg", price: 1000000, rate: 0.10 },
+            { id: 11, img: "IMG_1825.jpeg", price: 2000000, rate: 0.10 },
+            { id: 12, img: "IMG_1826.jpeg", price: 3000000, rate: 0.10 }
+        ].map(vip => ({
+            ...vip,
+            daily: Math.round(vip.price * vip.rate),
+            rateLabel: `${Math.round(vip.rate * 100)}%`
+        }));
+
+        const container = document.getElementById('vip-container');
+        const session = JSON.parse(localStorage.getItem('sonny_session'));
+        const dbURL = "https://sonyy-9b565-default-rtdb.firebaseio.com";
+
+        if (!session || !session.firebaseId) {
+            window.location.href = "index.html";
+        }
+
+        // Génération de la boutique VIP Raeno
+        vipData.forEach(vip => {
+            const totalProfit = vip.daily * CYCLE_DAYS;
+            container.innerHTML += `
+                <div class="vip-card">
+                    <div class="relative">
+                        <img src="${vip.img}" alt="Raeno VIP ${vip.id}" class="vip-img">
+                        <span class="absolute top-3 right-3 bg-blue-600 text-white text-[11px] font-black px-3 py-1 rounded-full shadow-lg">
+                            ${vip.rateLabel} / jour
+                        </span>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="font-black text-xl uppercase tracking-tighter text-white">RAENO VIP ${vip.id}</h2>
+                            <span class="font-black text-lg text-blue-500">${vip.price.toLocaleString('fr-FR')} CDF</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 mb-6 bg-[#0a0a0a] p-4 rounded-2xl border border-[#1f2937]">
+                            <div>
+                                <p class="text-[9px] font-black text-gray-400 uppercase">Gain / 24H (${vip.rateLabel})</p>
+                                <p class="font-black text-blue-500 text-sm">${vip.daily.toLocaleString('fr-FR')} CDF</p>
+                            </div>
+                            <div>
+                                <p class="text-[9px] font-black text-gray-400 uppercase">Gain Total (${CYCLE_DAYS}j)</p>
+                                <p class="font-black text-white text-sm">${totalProfit.toLocaleString('fr-FR')} CDF</p>
+                            </div>
+                        </div>
+                        <button type="button" id="btn-vip-${vip.id}" onclick="acheterProduit(${vip.id})" class="btn-buy">Acheter & Activer</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        function normalizeStr(val) {
+            return String(val || '').trim().toLowerCase();
+        }
+
+        function cleanDigits(val) {
+            return String(val || '').replace(/\D/g, '').trim();
+        }
+
+        function parseTimestamp(val) {
+            if (!val) return null;
+            const num = Number(val);
+            if (!isNaN(num) && num > 0) return num;
+            const parsed = Date.parse(val);
+            return isNaN(parsed) ? null : parsed;
+        }
+
+        // Recherche du parrain par inviteCode, téléphone (avec/sans +) ou clé Firebase
+        function findSponsorEntry(allUsers, rawRef) {
+            const refNorm = normalizeStr(rawRef);
+            const refDigits = cleanDigits(rawRef);
+            if (!refNorm || refNorm === 'direct') return null;
+
+            for (const [key, data] of Object.entries(allUsers)) {
+                if (!data || typeof data !== 'object') continue;
+
+                const matchKey = normalizeStr(key) === refNorm;
+                const matchInvite = data.inviteCode && normalizeStr(data.inviteCode) === refNorm;
+                const matchMyInvite = data.myInviteCode && normalizeStr(data.myInviteCode) === refNorm;
+                const matchPhone =
+                    (data.telephone && (normalizeStr(data.telephone) === refNorm || (refDigits && cleanDigits(data.telephone) === refDigits))) ||
+                    (data.phone && (normalizeStr(data.phone) === refNorm || (refDigits && cleanDigits(data.phone) === refDigits)));
+
+                if (matchKey || matchInvite || matchMyInvite || matchPhone) {
+                    return { key, data };
+                }
+            }
+            return null;
+        }
+
+        // Distribution des commissions de parrainage (LV1 / LV2 / LV3)
+        async function distributeCommissions(buyerUser, purchasePrice, vipId) {
+            const firstRef = buyerUser.parrain || buyerUser.referredBy || "";
+            if (!normalizeStr(firstRef) || normalizeStr(firstRef) === "direct") return;
+
+            const usersRes = await fetch(`${dbURL}/utilisateurs.json`);
+            const allUsers = await usersRes.json();
+            if (!allUsers || typeof allUsers !== 'object') return;
+
+            const visited = new Set([normalizeStr(session.firebaseId)]);
+            const levels = [
+                { field: "totalGainsLV1", rate: COMM_RATES.lv1, label: "LV1" },
+                { field: "totalGainsLV2", rate: COMM_RATES.lv2, label: "LV2" },
+                { field: "totalGainsLV3", rate: COMM_RATES.lv3, label: "LV3" }
+            ];
+
+            let currentRef = firstRef;
+
+            for (const level of levels) {
+                if (!normalizeStr(currentRef) || normalizeStr(currentRef) === "direct") break;
+
+                const sponsor = findSponsorEntry(allUsers, currentRef);
+                if (!sponsor || visited.has(normalizeStr(sponsor.key))) break;
+
+                visited.add(normalizeStr(sponsor.key));
+                const commAmount = Math.round(purchasePrice * level.rate);
+
+                if (commAmount > 0) {
+                    const updatedSolde = (Number(sponsor.data.solde) || 0) + commAmount;
+                    const updatedLevelGain = (Number(sponsor.data[level.field]) || 0) + commAmount;
+                    const updatedTotalComm = (Number(sponsor.data.totalCommissions) || 0) + commAmount;
+
+                    const patchPayload = {
+                        solde: updatedSolde,
+                        totalCommissions: updatedTotalComm
+                    };
+                    patchPayload[level.field] = updatedLevelGain;
+
+                    await fetch(`${dbURL}/utilisateurs/${encodeURIComponent(sponsor.key)}.json`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(patchPayload)
+                    });
+
+                    // Journalisation de la commission pour l'historique d'équipe
+                    await fetch(`${dbURL}/commissions/${encodeURIComponent(sponsor.key)}.json`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            de: session.telephone || session.firebaseId,
+                            niveau: level.label,
+                            taux: `${Math.round(level.rate * 100)}%`,
+                            produit: `Raeno VIP ${vipId}`,
+                            montantAchat: purchasePrice,
+                            commission: commAmount,
+                            date: new Date().toISOString()
+                        })
+                    });
+                }
+
+                currentRef = sponsor.data.parrain || sponsor.data.referredBy || "";
+            }
+        }
+
+        // Synchronisation automatique des gains quotidiens (toutes les 24h jusqu'à 22 jours) et compteur
+        async function syncEarningsAndCount() {
+            try {
+                const [uRes, iRes] = await Promise.all([
+                    fetch(`${dbURL}/utilisateurs/${encodeURIComponent(session.firebaseId)}.json`),
+                    fetch(`${dbURL}/investissements/${encodeURIComponent(session.firebaseId)}.json`)
+                ]);
+
+                const user = await uRes.json();
+                const products = await iRes.json();
+
+                if (!user) {
+                    localStorage.removeItem('sonny_session');
+                    window.location.href = "index.html";
+                    return;
+                }
+
+                if (!products || typeof products !== 'object') {
+                    document.getElementById('product-count').innerText = "0";
+                    return;
+                }
+
+                document.getElementById('product-count').innerText = Object.keys(products).length;
+
+                const nowMs = Date.now();
+                let totalGainToCredit = 0;
+
+                for (const [key, prod] of Object.entries(products)) {
+                    if (!prod || typeof prod !== 'object') continue;
+
+                    const daily = Number(prod.gainJournalier) || 0;
+                    if (daily <= 0) continue;
+
+                    const startTs = parseTimestamp(prod.dateAchat) || nowMs;
+                    const maxEndTs = startTs + (CYCLE_DAYS * DAY_MS);
+                    const expireTs = parseTimestamp(prod.expireLe) || maxEndTs;
+                    const finalEndTs = Math.min(expireTs, maxEndTs);
+                    const effectiveNow = Math.min(nowMs, finalEndTs);
+
+                    const lastCollectTs = parseTimestamp(prod.dernierCollecte) || startTs;
+
+                    if (effectiveNow > lastCollectTs) {
+                        const daysElapsed = Math.floor((effectiveNow - lastCollectTs) / DAY_MS);
+                        if (daysElapsed >= 1) {
+                            totalGainToCredit += daily * daysElapsed;
+                            const nextCollectTs = Math.min(lastCollectTs + (daysElapsed * DAY_MS), finalEndTs);
+
+                            await fetch(`${dbURL}/investissements/${encodeURIComponent(session.firebaseId)}/${encodeURIComponent(key)}.json`, {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    dernierCollecte: new Date(nextCollectTs).toISOString()
+                                })
+                            });
+                        }
+                    }
+                }
+
+                if (totalGainToCredit > 0) {
+                    const finalSolde = (Number(user.solde) || 0) + totalGainToCredit;
+                    const finalIncome = (Number(user.revenuCumule) || 0) + totalGainToCredit;
+
+                    await fetch(`${dbURL}/utilisateurs/${encodeURIComponent(session.firebaseId)}.json`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            solde: finalSolde,
+                            revenuCumule: finalIncome
+                        })
+                    });
+
+                    alert(`Gains du jour crédités : +${totalGainToCredit.toLocaleString('fr-FR')} CDF`);
+                }
+            } catch (e) {
+                console.error("Erreur de synchronisation :", e);
+                document.getElementById('product-count').innerText = "0";
+            }
+        }
+
+        // Système d'achat sécurisé avec commissions automatiques
+        async function acheterProduit(vipId) {
+            const vip = vipData.find(v => v.id === vipId);
+            if (!vip) return;
+
+            const btn = document.getElementById(`btn-vip-${vipId}`);
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = "Traitement...";
+            }
+
+            try {
+                const response = await fetch(`${dbURL}/utilisateurs/${encodeURIComponent(session.firebaseId)}.json`);
+                const user = await response.json();
+
+                if (!user) {
+                    alert("Session expirée. Veuillez vous reconnecter.");
+                    window.location.href = "index.html";
+                    return;
+                }
+
+                const soldeActuel = Number(user.solde) || 0;
+
+                if (soldeActuel < vip.price) {
+                    alert("❌ Solde insuffisant ! Veuillez recharger votre compte.");
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerText = "Acheter & Activer";
+                    }
+                    return;
+                }
+
+                const nowMs = Date.now();
+                const nouveauSolde = soldeActuel - vip.price;
+                const totalInvesti = (Number(user.totalInvesti) || 0) + vip.price;
+
+                const achat = {
+                    vipId: vip.id,
+                    nom: "Raeno VIP " + vip.id,
+                    img: vip.img,
+                    prix: vip.price,
+                    tauxJournalier: vip.rateLabel,
+                    gainJournalier: vip.daily,
+                    dureeJours: CYCLE_DAYS,
+                    dateAchat: new Date(nowMs).toISOString(),
+                    expireLe: new Date(nowMs + CYCLE_DAYS * DAY_MS).toISOString(),
+                    dernierCollecte: new Date(nowMs).toISOString()
+                };
+
+                // 1. Déduire le solde et enregistrer l'investissement total de l'acheteur
+                const userPatchRes = await fetch(`${dbURL}/utilisateurs/${encodeURIComponent(session.firebaseId)}.json`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        solde: nouveauSolde,
+                        totalInvesti: totalInvesti,
+                        droitRetrait: true
+                    })
+                });
+                if (!userPatchRes.ok) throw new Error("Échec de la mise à jour du solde.");
+
+                // 2. Enregistrer le produit acheté
+                const investPostRes = await fetch(`${dbURL}/investissements/${encodeURIComponent(session.firebaseId)}.json`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(achat)
+                });
+                if (!investPostRes.ok) throw new Error("Échec de l'enregistrement de l'achat.");
+
+                // 3. Distribuer les commissions de parrainage sur 3 niveaux
+                await distributeCommissions(user, vip.price, vip.id);
+
+                alert(`🎉 Succès ! Votre Raeno VIP ${vip.id} est activé.\nRevenu quotidien : ${vip.daily.toLocaleString('fr-FR')} CDF versé toutes les 24 heures pendant ${CYCLE_DAYS} jours.`);
+                window.location.href = "mes_produits.html";
+
+            } catch (err) {
+                console.error("Erreur lors de l'achat :", err);
+                alert("Erreur réseau lors de la transaction. Vérifiez votre connexion.");
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerText = "Acheter & Activer";
+                }
+            }
+        }
+
+        window.onload = syncEarningsAndCount;
+    </script>
+</body>
+</html>
