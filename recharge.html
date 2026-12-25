@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raeno | Recharge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #0a0a0a; font-family: 'Poppins', sans-serif; margin: 0; padding-bottom: 100px; color: #ffffff; }
+        
+        .profile-header {
+            background: linear-gradient(135deg, rgba(10, 10, 10, 0.88), rgba(37, 99, 235, 0.85)), url('IMG_7280.jpeg');
+            background-size: cover; background-position: center;
+            height: 180px; color: white; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            border-bottom-left-radius: 2.5rem; border-bottom-right-radius: 2.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .amount-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .amount-box { 
+            background: #111827; border: 1.5px solid #1f2937; border-radius: 1.25rem; 
+            padding: 14px 2px; text-align: center; cursor: pointer; transition: 0.25s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+        }
+        .amount-box:hover { border-color: #3b82f6; }
+        .amount-box.active { border-color: #2563eb; background: #172554; transform: scale(1.02); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35); }
+        .amount-box p { font-size: 11px; font-weight: 900; color: #ffffff; }
+        .amount-box span { font-size: 8px; font-weight: 700; color: #3b82f6; display: block; margin-top: 2px; }
+        .amount-box.active span { color: #93c5fd; }
+
+        /* Grille des réseaux moderne à 2 colonnes */
+        .network-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .network-card {
+            background: #111827; border: 1.5px solid #1f2937; border-radius: 1.5rem;
+            padding: 18px 16px; cursor: pointer; transition: all 0.25s ease;
+            display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); min-height: 95px; position: relative;
+        }
+        .network-card:hover { border-color: #3b82f6; transform: translateY(-2px); }
+        .network-card.active { border-color: #2563eb; background: #172554; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3); }
+        
+        .network-card.full-width { grid-column: span 2; flex-direction: row; align-items: center; min-height: 75px; }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-bounce-in { animation: bounceIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.1); }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: #0a0a0a; display: flex; justify-content: space-around;
+            padding: 15px 0; border-top: 1px solid #1f2937; z-index: 1000;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
+        }
+        .nav-link { text-align: center; color: #9ca3af; font-size: 11px; text-decoration: none; font-weight: bold; transition: color 0.2s; }
+        .nav-link.active { color: #3b82f6; }
+    </style>
+</head>
+<body>
+
+    <!-- En-tête -->
+    <div class="profile-header text-center mb-6">
+        <h1 class="text-xl font-black uppercase tracking-tight">Recharger CDF</h1>
+        <p class="text-[9px] font-bold opacity-90 uppercase tracking-[0.3em] mt-1 text-blue-200">Système de Dépôt Sécurisé</p>
+        <p class="text-[10px] font-bold text-white mt-1.5">Total rechargé : <span id="totalRechargeDisplay">0</span> CDF</p>
+    </div>
+
+    <!-- Grille des montants (VIP 1 à VIP 12) -->
+    <div class="px-5 mb-6">
+        <h3 class="text-[10px] font-black uppercase text-gray-400 mb-3.5 tracking-widest text-left flex items-center gap-2">
+            <i class="fa-solid fa-money-bill-wave text-blue-500"></i> 1. Sélectionnez le montant (VIP 1 - 12)
+        </h3>
+        <div class="amount-grid">
+            <div class="amount-box" onclick="setAmt(18000, this)"><p>18.000</p><span>VIP 1</span></div>
+            <div class="amount-box" onclick="setAmt(35000, this)"><p>35.000</p><span>VIP 2</span></div>
+            <div class="amount-box" onclick="setAmt(50000, this)"><p>50.000</p><span>VIP 3</span></div>
+            <div class="amount-box" onclick="setAmt(75000, this)"><p>75.000</p><span>VIP 4</span></div>
+            <div class="amount-box" onclick="setAmt(100000, this)"><p>100.000</p><span>VIP 5</span></div>
+            <div class="amount-box" onclick="setAmt(150000, this)"><p>150.000</p><span>VIP 6</span></div>
+            <div class="amount-box" onclick="setAmt(300000, this)"><p>300.000</p><span>VIP 7</span></div>
+            <div class="amount-box" onclick="setAmt(500000, this)"><p>500.000</p><span>VIP 8</span></div>
+            <div class="amount-box" onclick="setAmt(800000, this)"><p>800.000</p><span>VIP 9</span></div>
+            <div class="amount-box" onclick="setAmt(1000000, this)"><p>1.000.000</p><span>VIP 10</span></div>
+            <div class="amount-box" onclick="setAmt(2000000, this)"><p>2.000.000</p><span>VIP 11</span></div>
+            <div class="amount-box" onclick="setAmt(3000000, this)"><p>3.000.000</p><span>VIP 12</span></div>
+        </div>
+    </div>
+
+    <!-- Choix du Réseau (Design Grid Moderne) -->
+    <div class="px-5 mb-6">
+        <h3 class="text-[10px] font-black uppercase text-gray-400 mb-3.5 tracking-widest text-left flex items-center gap-2">
+            <i class="fa-solid fa-network-wired text-blue-500"></i> 2. Choisissez le réseau
+        </h3>
+        <div class="network-grid">
+            <!-- Carte Airtel Money -->
+            <div class="network-card" onclick="setNet('Airtel Money', '0965852591', 'MUNYO PRINCE', this)">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/d/d4/Airtel_logo.svg" class="w-7 h-7 object-contain mb-3">
+                <span class="text-xs font-black uppercase tracking-wider text-white">Airtel Money</span>
+            </div>
+            <!-- Carte Orange Money -->
+            <div class="network-card" onclick="setNet('Orange Money', '0853240089', 'JUNIOR', this)">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/c/c8/Orange_logo.svg" class="w-7 h-7 object-contain mb-3">
+                <span class="text-xs font-black uppercase tracking-wider text-white">Orange Money</span>
+            </div>
+            <!-- Carte M-Pesa (Pleine largeur sur la ligne du bas) -->
+            <div class="network-card full-width" onclick="setNet('M-Pesa', '0812536259', 'MUDUHA', this)">
+                <div class="flex items-center gap-3">
+                    <img src="https://i.ibb.co/Vvz8L1Y/mpesa.png" class="w-10 h-6 object-contain">
+                    <span class="text-xs font-black uppercase tracking-wider text-white">M-Pesa (Vodacom)</span>
+                </div>
+                <i class="fa-solid fa-circle-check text-blue-500 opacity-0 transition-opacity check-icon"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Boîte d'informations de transfert -->
+    <div class="px-5 mb-6">
+        <div id="boxInfo" class="hidden animate-bounce-in bg-[#111827] border border-blue-600/40 p-5 rounded-2xl shadow-sm">
+            <div class="flex justify-between items-start mb-2">
+                <div>
+                    <p class="text-[9px] font-black text-blue-500 uppercase tracking-widest mb-1">Envoyez l'argent au :</p>
+                    <h2 id="dispNum" class="text-xl font-black tracking-wider text-white italic">000 000 000</h2>
+                </div>
+                <div class="w-8 h-8 bg-blue-950/60 rounded-full flex items-center justify-center text-blue-500 border border-blue-600/30">
+                    <i class="fa-solid fa-shield-halved text-xs"></i>
+                </div>
+            </div>
+            <p id="dispName" class="text-[10px] font-black uppercase text-gray-400 tracking-tight">---</p>
+        </div>
+    </div>
+
+    <!-- Bouton d'action -->
+    <div class="px-5">
+        <button onclick="submitPage1()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-4 rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] shadow-md shadow-blue-600/25 active:scale-95 transition-all">
+            Continuer <i class="fa-solid fa-chevron-right ml-1.5 text-[9px]"></i>
+        </button>
+    </div>
+
+    <!-- Barre de navigation inférieure -->
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-house text-xl mb-1"></i><br>Accueil</a>
+        <a href="produit.html" class="nav-link"><i class="fa-solid fa-server text-xl mb-1"></i><br>Produits</a>
+        <a href="equipe.html" class="nav-link"><i class="fa-solid fa-users text-xl mb-1"></i><br>Équipe</a>
+        <a href="compte.html" class="nav-link active"><i class="fa-solid fa-user text-xl mb-1"></i><br>Compte</a>
+    </nav>
+
+    <script>
+        const session = JSON.parse(localStorage.getItem('sonny_session'));
+        if(!session) window.location.href = "index.html";
+
+        const dbUrl = "https://sonyy-9b565-default-rtdb.firebaseio.com";
+
+        async function fetchTotalRecharge() {
+            try {
+                const res = await fetch(`${dbUrl}/utilisateurs/${session.firebaseId}.json`);
+                const userData = await res.json();
+                if(userData) {
+                    const total = Number(userData.totalRecharge || 0);
+                    document.getElementById('totalRechargeDisplay').innerText = total.toLocaleString();
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+        fetchTotalRecharge();
+
+        let selection = { amount: 0, method: '', receiverNumber: '', receiverName: '' };
+
+        function setAmt(v, el) {
+            selection.amount = v;
+            document.querySelectorAll('.amount-box').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            if (window.navigator.vibrate) window.navigator.vibrate(30);
+        }
+
+        function setNet(m, n, name, el) {
+            selection.method = m; 
+            selection.receiverNumber = n; 
+            selection.receiverName = name;
+            
+            document.querySelectorAll('.network-card').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            
+            const box = document.getElementById('boxInfo');
+            box.classList.remove('hidden');
+            document.getElementById('dispNum').innerText = n;
+            document.getElementById('dispName').innerText = "Titulaire : " + name;
+            
+            if (window.navigator.vibrate) window.navigator.vibrate(50);
+        }
+
+        function submitPage1() {
+            if(!selection.amount || !selection.method) {
+                return alert("⚠️ Veuillez sélectionner un montant et un réseau de paiement.");
+            }
+            localStorage.setItem('temp_recharge', JSON.stringify(selection));
+            window.location.href = "recharge_final.html";
+        }
+    </script>
+</body>
+</html>
