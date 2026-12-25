@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raeno | Mon Compte</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #0a0a0a; color: #ffffff; font-family: 'Poppins', sans-serif; margin: 0; padding-bottom: 120px; }
+        
+        .profile-top-bar {
+            background: linear-gradient(135deg, #2563eb, #1e3a8a);
+            color: white; padding: 25px 20px 40px 20px;
+            border-bottom-left-radius: 2.5rem; border-bottom-right-radius: 2.5rem;
+        }
+
+        .wallet-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;
+            margin: -25px 20px 20px 20px; position: relative; z-index: 10;
+        }
+
+        .wallet-card {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border-radius: 22px; padding: 20px; color: white;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.25);
+            position: relative; overflow: hidden;
+        }
+        .wallet-card::after {
+            content: ''; position: absolute; top: -10px; right: -10px;
+            width: 40px; height: 40px; background: rgba(255,255,255,0.15); border-radius: 50%;
+        }
+
+        .data-panel-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+        }
+
+        .data-box {
+            background: #111827; border: 1px solid #1f2937; border-radius: 20px;
+            padding: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+        }
+
+        .product-card {
+            background: #111827; border: 1px solid #1f2937; border-radius: 22px;
+            padding: 18px; margin-bottom: 12px; display: flex;
+            justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+        }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: #0a0a0a; display: flex; justify-content: space-around;
+            padding: 15px 0; border-top: 1px solid #1f2937; z-index: 1000;
+        }
+        .nav-link { text-align: center; color: #9ca3af; font-size: 11px; text-decoration: none; font-weight: bold; }
+        .nav-link.active { color: #3b82f6; }
+        
+        input:disabled, select:disabled { background-color: #1f2937; color: #9ca3af; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <!-- En-tête style Modèle -->
+    <div class="profile-top-bar">
+        <div class="flex justify-between items-center mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-black/30 backdrop-blur-md rounded-full flex items-center justify-center border border-white/25">
+                    <i class="fas fa-user text-xl text-white"></i>
+                </div>
+                <div>
+                    <h2 class="font-black text-sm tracking-tight" id="userPhone">000000000</h2>
+                    <p class="text-[10px] opacity-80 uppercase tracking-widest">Partenaire Raeno</p>
+                </div>
+            </div>
+            <!-- Badge VIP -->
+            <div class="bg-black/40 border border-white/25 text-white font-black text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-md">
+                <i class="fa-solid fa-gem text-[10px] text-blue-300"></i> vip0
+            </div>
+        </div>
+    </div>
+
+    <!-- Cartes Portefeuilles (Balance & Recharge) -->
+    <div class="wallet-grid">
+        <div class="wallet-card">
+            <p class="text-[10px] uppercase font-bold tracking-wider opacity-90 mb-1">Balance portefeuille</p>
+            <h3 id="displaySolde" class="text-xl font-black truncate">0 CDF</h3>
+        </div>
+        <div class="wallet-card" style="background: linear-gradient(135deg, #111827, #1e3a8a); border: 1px solid #1f2937;">
+            <p class="text-[10px] uppercase font-bold tracking-wider opacity-90 mb-1">Portefeuille de recharge</p>
+            <h3 id="displayRecharge" class="text-xl font-black truncate">0 CDF</h3>
+        </div>
+    </div>
+
+    <!-- Raccourcis rapides (Recharger / Retirer / Historique) -->
+    <div class="px-6 mb-6">
+        <div class="bg-[#111827] rounded-2xl p-4 shadow-sm border border-[#1f2937] flex justify-around">
+            <div onclick="window.location.href='recharge.html'" class="flex flex-col items-center gap-1 cursor-pointer">
+                <div class="w-10 h-10 bg-blue-950/60 border border-blue-600/30 text-blue-500 rounded-xl flex items-center justify-center">
+                    <i class="fa-solid fa-sack-dollar"></i>
+                </div>
+                <span class="text-[9px] font-black uppercase text-gray-300">Recharger</span>
+            </div>
+            <div onclick="window.location.href='retrait.html'" class="flex flex-col items-center gap-1 cursor-pointer">
+                <div class="w-10 h-10 bg-blue-950/60 border border-blue-600/30 text-blue-500 rounded-xl flex items-center justify-center">
+                    <i class="fa-solid fa-money-bill-transfer"></i>
+                </div>
+                <span class="text-[9px] font-black uppercase text-gray-300">Retirer</span>
+            </div>
+            <div onclick="window.location.href='historique.html'" class="flex flex-col items-center gap-1 cursor-pointer">
+                <div class="w-10 h-10 bg-blue-950/60 border border-blue-600/30 text-blue-500 rounded-xl flex items-center justify-center">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </div>
+                <span class="text-[9px] font-black uppercase text-gray-300">Historique</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Panneau de données -->
+    <div class="px-6 mb-8">
+        <h3 class="text-[11px] font-black uppercase text-gray-400 tracking-widest mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-chart-pie text-blue-500"></i> Panneau de données
+        </h3>
+        
+        <div class="data-panel-grid">
+            <div class="data-box">
+                <p class="text-[9px] font-black uppercase text-gray-400 mb-1">Recharge totale</p>
+                <h4 id="statRechargeTotale" class="text-lg font-black text-white">0 CDF</h4>
+            </div>
+            <div class="data-box">
+                <p class="text-[9px] font-black uppercase text-gray-400 mb-1">Retrait total</p>
+                <h4 id="statRetraitTotal" class="text-lg font-black text-white">0 CDF</h4>
+            </div>
+            <div class="data-box">
+                <p class="text-[9px] font-black uppercase text-gray-400 mb-1">Revenu total</p>
+                <h4 id="statRevenuTotal" class="text-lg font-black text-blue-400">0 CDF</h4>
+            </div>
+            <div class="data-box">
+                <p class="text-[9px] font-black uppercase text-gray-400 mb-1">Total des actifs</p>
+                <h4 id="statTotalActifs" class="text-lg font-black text-white">0</h4>
+            </div>
+            <div class="data-box">
+                <p class="text-[9px] font-black uppercase text-gray-400 mb-1">Revenu d'aujourd'hui</p>
+                <h4 id="statRevenuJour" class="text-lg font-black text-blue-400">0 CDF</h4>
+            </div>
+            <div class="data-box">
+                <p class="text-[9px] font-black uppercase text-gray-400 mb-1">Revenu de l'équipe</p>
+                <h4 id="statRevenuEquipe" class="text-lg font-black text-white">0 CDF</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Téléchargement Application Android -->
+    <div class="px-6 mb-8">
+        <div class="bg-gradient-to-r from-[#111827] to-[#0f172a] border border-blue-600/30 rounded-3xl p-5 text-white shadow-lg flex items-center justify-between gap-3">
+            <div>
+                <p class="text-[10px] font-black uppercase tracking-widest text-blue-400 mb-1"><i class="fa-solid fa-mobile-screen-button"></i> Application Mobile</p>
+                <h4 class="text-sm font-black uppercase">Télécharger Raeno APK</h4>
+                <p class="text-[9px] text-gray-300 mt-0.5">Installez l'application directement sur Android</p>
+            </div>
+            <!-- Bouton mis à jour avec le type de fichier -->
+            <a href="Raeno.apk" download="Raeno.apk" type="application/vnd.android.package-archive" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-black px-4 py-3 rounded-2xl shadow-md active:scale-95 transition-all flex items-center gap-2 shrink-0">
+                <i class="fa-solid fa-download"></i> Télécharger
+            </a>
+        </div>
+    </div>
+
+    <!-- Liaison du compte de retrait -->
+    <div class="px-6 mb-6">
+        <div class="bg-[#111827] border border-[#1f2937] rounded-[2rem] p-5 shadow-sm">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-[11px] font-black uppercase text-gray-400 tracking-widest flex items-center gap-2">
+                    <i class="fa-solid fa-credit-card text-blue-500"></i> Informations de Retrait
+                </h3>
+                <span id="statutLiaison" class="text-[8px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider hidden"></span>
+            </div>
+            
+            <div class="space-y-3 text-left">
+                <div>
+                    <label class="text-[9px] font-black uppercase text-gray-400 block mb-1">Nom complet (Enregistré sur la SIM)</label>
+                    <input type="text" id="retraitNom" placeholder="Ex: Jean Mukendi" class="w-full bg-[#0a0a0a] text-white placeholder-gray-500 text-xs font-bold px-4 py-3 rounded-xl border border-[#1f2937] focus:outline-none focus:border-blue-600">
+                </div>
+                
+                <div>
+                    <label class="text-[9px] font-black uppercase text-gray-400 block mb-1">Numéro de téléphone de retrait</label>
+                    <input type="tel" id="retraitPhone" placeholder="Ex: 082XXXXXXX" class="w-full bg-[#0a0a0a] text-white placeholder-gray-500 text-xs font-bold px-4 py-3 rounded-xl border border-[#1f2937] focus:outline-none focus:border-blue-600">
+                </div>
+
+                <div>
+                    <label class="text-[9px] font-black uppercase text-gray-400 block mb-1">Réseau Mobile</label>
+                    <select id="retraitReseau" class="w-full bg-[#0a0a0a] text-white text-xs font-bold px-4 py-3 rounded-xl border border-[#1f2937] focus:outline-none focus:border-blue-600">
+                        <option value="">-- Choisir un réseau --</option>
+                        <option value="M-Pesa">M-Pesa (Vodacom)</option>
+                        <option value="Airtel Money">Airtel Money</option>
+                        <option value="Orange Money">Orange Money</option>
+                    </select>
+                </div>
+
+                <button id="btnSaveRetrait" onclick="saveRetraitInfos()" class="w-full bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-black uppercase tracking-wider py-3 rounded-xl shadow-md active:scale-95 transition-all mt-2">
+                    Lier définitivement mon compte
+                </button>
+                <p id="infoVerrouillage" class="text-[8px] font-bold text-center text-red-400 uppercase tracking-wider mt-1 hidden">⚠️ Ces informations sont liées à vie et ne peuvent plus être modifiées.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Centre de Support & Outils -->
+    <div class="px-6 space-y-4 mb-8">
+        <a href="https://chat.whatsapp.com/DJqsp1MWAky5t1ziM4xEKS?s=cl&p=i&mlu=4&ilr=4&iam=2" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between bg-[#25D366] text-white p-4 rounded-2xl shadow-md active:scale-[0.98] transition-all">
+            <div class="flex items-center gap-3">
+                <i class="fab fa-whatsapp text-2xl"></i>
+                <div>
+                    <p class="text-xs font-black uppercase tracking-tight">Service Client</p>
+                    <p class="text-[9px] font-bold opacity-90">Rejoignez notre groupe WhatsApp officiel 24h/7j</p>
+                </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs opacity-70"></i>
+        </a>
+
+        <div onclick="window.location.href='mes_produits.html'" class="flex items-center justify-between bg-blue-600 text-white p-4 rounded-2xl shadow-md cursor-pointer active:scale-[0.98] transition-all">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-server text-2xl"></i>
+                <div>
+                    <p class="text-xs font-black uppercase tracking-tight">Espace Récolte</p>
+                    <p class="text-[9px] font-bold opacity-90">Cliquez ici pour récupérer vos revenus quotidiens</p>
+                </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs opacity-70"></i>
+        </div>
+    </div>
+
+    <!-- Bouton déconnexion -->
+    <div class="px-6">
+        <button onclick="logout()" class="w-full py-4 border-2 border-red-900/60 text-red-400 text-[10px] font-black uppercase tracking-[0.3em] rounded-2xl hover:bg-red-950/40 active:scale-95 transition-all">
+            Déconnexion
+        </button>
+    </div>
+
+    <!-- Barre de navigation inférieure -->
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-house text-2xl mb-1"></i><br>Accueil</a>
+        <a href="produit.html" class="nav-link"><i class="fa-solid fa-server text-2xl mb-1"></i><br>Produits</a>
+        <a href="equipe.html" class="nav-link"><i class="fa-solid fa-users text-2xl mb-1"></i><br>Équipe</a>
+        <a href="compte.html" class="nav-link active"><i class="fa-solid fa-user text-2xl mb-1"></i><br>Compte</a>
+    </nav>
+
+    <script>
+        const session = JSON.parse(localStorage.getItem('sonny_session'));
+        const dbURL = "https://sonyy-9b565-default-rtdb.firebaseio.com";
+        let isAccountLinked = false;
+
+        if(!session) { window.location.href = "index.html"; }
+
+        async function initProfile() {
+            if(!session || !session.firebaseId) { return; }
+
+            try {
+                document.getElementById('userPhone').innerText = session.telephone;
+
+                // 1. Récupération des données utilisateur de Firebase
+                const uRes = await fetch(`${dbURL}/utilisateurs/${session.firebaseId}.json`);
+                const user = await uRes.json();
+                
+                document.getElementById('displaySolde').innerText = (Number(user && user.solde) || 0).toLocaleString() + " CDF";
+                document.getElementById('displayRecharge').innerText = (Number(user && (user.rechargePortefeuille !== undefined ? user.rechargePortefeuille : user.solde)) || 0).toLocaleString() + " CDF";
+
+                // Panneau de données (compatible avec les champs de register, dashboard et produit)
+                document.getElementById('statRechargeTotale').innerText = (Number(user && (user.rechargeTotale || user.totalRecharge)) || 0).toLocaleString() + " CDF";
+                document.getElementById('statRetraitTotal').innerText = (Number(user && (user.retraitTotal || user.totalRetrait)) || 0).toLocaleString() + " CDF";
+                document.getElementById('statRevenuTotal').innerText = (Number(user && (user.revenuTotal || user.revenuCumule)) || 0).toLocaleString() + " CDF";
+                document.getElementById('statRevenuJour').innerText = (Number(user && user.revenuJour) || 0).toLocaleString() + " CDF";
+                document.getElementById('statRevenuEquipe').innerText = (Number(user && (user.revenuEquipe || user.totalCommissions)) || 0).toLocaleString() + " CDF";
+
+                // 2. Récupération des investissements (pour total des actifs)
+                const iRes = await fetch(`${dbURL}/investissements/${session.firebaseId}.json`);
+                const products = await iRes.json();
+                let totalActifsCount = 0;
+                if(products) {
+                    totalActifsCount = Object.keys(products).length;
+                }
+                document.getElementById('statTotalActifs').innerText = totalActifsCount;
+
+                // Liaison du compte
+                if(user && user.retraitNom && user.retraitPhone && user.retraitReseau) {
+                    isAccountLinked = true;
+                    document.getElementById('retraitNom').value = user.retraitNom;
+                    document.getElementById('retraitPhone').value = user.retraitPhone;
+                    document.getElementById('retraitReseau').value = user.retraitReseau;
+                    
+                    document.getElementById('retraitNom').disabled = true;
+                    document.getElementById('retraitPhone').disabled = true;
+                    document.getElementById('retraitReseau').disabled = true;
+                    
+                    document.getElementById('btnSaveRetrait').style.display = "none";
+                    document.getElementById('infoVerrouillage').classList.remove('hidden');
+                    
+                    const badge = document.getElementById('statutLiaison');
+                    badge.innerText = "Lié";
+                    badge.className = "text-[8px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider bg-blue-950 text-blue-400 border border-blue-700/50";
+                    badge.classList.remove('hidden');
+                } else {
+                    const badge = document.getElementById('statutLiaison');
+                    badge.innerText = "Non lié";
+                    badge.className = "text-[8px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider bg-gray-800 text-gray-300 border border-gray-700";
+                    badge.classList.remove('hidden');
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function saveRetraitInfos() {
+            if(isAccountLinked) {
+                alert("⛔ Vos informations de retrait sont verrouillées de manière définitive.");
+                return;
+            }
+
+            const nom = document.getElementById('retraitNom').value.trim();  
+            const phone = document.getElementById('retraitPhone').value.trim();
+            const reseau = document.getElementById('retraitReseau').value;
+
+            if(!nom || !phone || !reseau) {
+                alert("⚠️ Veuillez remplir tous les champs avant de sauvegarder.");
+                return;
+            }
+
+            if(!confirm("⚠️ ATTENTION : Êtes-vous sûr de vos informations ? Une fois votre compte lié, vous ne pourrez plus JAMAIS changer ces coordonnées.")) return;
+
+            try {
+                const response = await fetch(`${dbURL}/utilisateurs/${session.firebaseId}.json`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ retraitNom: nom, retraitPhone: phone, retraitReseau: reseau })
+                });
+
+                if(response.ok) {
+                    alert("✅ Compte de retrait lié et verrouillé avec succès !");
+                    window.location.reload();
+                } else {
+                    alert("❌ Erreur lors de l'enregistrement.");
+                }
+            } catch(e) {
+                alert("❌ Erreur de connexion avec le serveur.");
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = "index.html";
+        }
+
+        window.onload = initProfile;
+    </script>
+</body>
+</html>
