@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raeno | Mon Équipe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; font-family: 'Poppins', sans-serif; background: #0a0a0a; color: #ffffff; min-height: 100vh; padding-bottom: 100px; }
+        .glass-card { background: #111827; border-radius: 25px; border: 1px solid #1f2937; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4); }
+        .tab-active { background: #2563eb !important; color: #fff !important; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0a0a0a; display: flex; justify-content: space-around; padding: 15px 0; border-top: 1px solid #1f2937; z-index: 1000; }
+        .member-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #1f2937; }
+    </style>
+</head>
+<body class="pb-24 p-4">
+
+    <div class="pt-6 pb-10 text-center">
+        <h1 class="text-3xl font-black uppercase tracking-tight text-white">Mon <span class="text-blue-500">Équipe</span></h1>
+        <p class="text-[10px] tracking-[0.3em] uppercase font-bold text-gray-400 mt-1">Programme de Parrainage - Raeno</p>
+    </div>
+
+    <div class="space-y-6">
+        <!-- Section d'invitation avec code à 6 lettres minuscules -->
+        <div class="glass-card p-6">
+            <p class="text-[11px] font-black text-gray-400 uppercase mb-4 tracking-widest text-center">Invitez vos amis</p>
+            <div class="bg-[#0a0a0a] p-4 rounded-2xl border border-dashed border-blue-600/50 mb-4 flex items-center justify-between">
+                <div class="truncate mr-4 text-left">
+                    <p class="text-[9px] text-gray-400 font-bold uppercase mb-1">Votre lien unique</p>
+                    <span id="linkSpan" class="text-xs font-bold text-gray-200 italic">Chargement...</span>
+                </div>
+                <button type="button" onclick="copyInvite()" class="bg-blue-600 text-white text-[10px] font-black px-4 py-3 rounded-xl shadow-md active:scale-95 transition-all">COPIER</button>
+            </div>
+            <p class="text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest">Code : <span id="codeSpan" class="text-blue-500 font-black lowercase">---</span></p>
+        </div>
+
+        <!-- Statistiques Équipe -->
+        <div class="grid grid-cols-2 gap-4">
+            <div class="glass-card p-5 text-center">
+                <i class="fa-solid fa-coins text-blue-500 text-xl mb-2"></i>
+                <p class="text-[9px] font-black text-gray-400 uppercase">Commissions</p>
+                <p id="totalComm" class="text-xl font-black text-blue-500">0 CDF</p>
+            </div>
+            <div class="glass-card p-5 text-center">
+                <i class="fa-solid fa-users text-white text-xl mb-2"></i>
+                <p class="text-[9px] font-black text-gray-400 uppercase">Membres</p>
+                <p id="totalTeam" class="text-xl font-black text-white">0</p>
+            </div>
+        </div>
+
+        <!-- Liste des Niveaux -->
+        <div class="glass-card p-4">
+            <div class="flex gap-2 mb-6 bg-[#0a0a0a] border border-[#1f2937] p-1.5 rounded-2xl">
+                <button type="button" id="btn1" onclick="loadTeam(1)" class="tab-active flex-1 py-3 rounded-xl text-[10px] font-black uppercase transition-all">LV1 (25%)</button>
+                <button type="button" id="btn2" onclick="loadTeam(2)" class="flex-1 py-3 rounded-xl text-[10px] font-black uppercase transition-all text-gray-400">LV2 (2%)</button>
+                <button type="button" id="btn3" onclick="loadTeam(3)" class="flex-1 py-3 rounded-xl text-[10px] font-black uppercase transition-all text-gray-400">LV3 (1%)</button>
+            </div>
+            <div id="membersList" class="space-y-1 min-h-[200px]"></div>
+        </div>
+    </div>
+
+    <!-- Barre de navigation inférieure -->
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="flex flex-col items-center text-gray-400"><i class="fa-solid fa-house text-2xl mb-1"></i><span class="text-[10px] font-bold">Accueil</span></a>
+        <a href="produit.html" class="flex flex-col items-center text-gray-400"><i class="fa-solid fa-server text-2xl mb-1"></i><span class="text-[10px] font-bold">Produits</span></a>
+        <a href="equipe.html" class="flex flex-col items-center text-blue-500"><i class="fa-solid fa-users text-2xl mb-1"></i><span class="text-[10px] font-bold">Équipe</span></a>
+        <a href="compte.html" class="flex flex-col items-center text-gray-400"><i class="fa-solid fa-user text-2xl mb-1"></i><span class="text-[10px] font-bold">Compte</span></a>
+    </nav>
+
+    <script>
+        const session = JSON.parse(localStorage.getItem('sonny_session'));
+        const dbURL = "https://sonyy-9b565-default-rtdb.firebaseio.com";
+        const baseInviteURL = "https://wordshi.github.io/Raeno/register.html?ref=";
+
+        if (!session || !session.firebaseId) {
+            window.location.href = "index.html";
+        }
+
+        let myInviteCode = "";
+        let currentUserData = null;
+
+        function normalizeCode(val) {
+            return String(val || '').trim().toLowerCase();
+        }
+
+        function cleanDigits(val) {
+            return String(val || '').replace(/\D/g, '').trim();
+        }
+
+        // Fonction pour générer un code stable de exactement 6 lettres minuscules basé sur le téléphone
+        function generateSixLetterCode(phone) {
+            const str = String(phone || '');
+            const letters = "abcdefghijklmnopqrstuvwxyz";
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                hash = str.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            let code = "";
+            for (let i = 0; i < 6; i++) {
+                let index = Math.abs((hash + i * 7) % letters.length);
+                code += letters[index];
+            }
+            return code;
+        }
+
+        function getUserRefKeys(userId, userObj) {
+            const keys = new Set();
+            if (userId) keys.add(normalizeCode(userId));
+            if (userObj) {
+                if (userObj.inviteCode) keys.add(normalizeCode(userObj.inviteCode));
+                if (userObj.myInviteCode) keys.add(normalizeCode(userObj.myInviteCode));
+                if (userObj.telephone) {
+                    keys.add(normalizeCode(userObj.telephone));
+                    keys.add(generateSixLetterCode(userObj.telephone));
+                }
+                if (userObj.phone) {
+                    keys.add(normalizeCode(userObj.phone));
+                }
+            }
+            return keys;
+        }
+
+        function getUserDigitsSet(userObj) {
+            const digits = new Set();
+            if (userObj) {
+                if (userObj.telephone) {
+                    const d = cleanDigits(userObj.telephone);
+                    if (d) digits.add(d);
+                }
+                if (userObj.phone) {
+                    const d = cleanDigits(userObj.phone);
+                    if (d) digits.add(d);
+                }
+            }
+            return digits;
+        }
+
+        function isSponsoredBy(memberObj, sponsorCodes, sponsorDigits) {
+            if (!memberObj || typeof memberObj !== 'object') return false;
+            const rawRef = memberObj.parrain || memberObj.referredBy || "";
+            const refNorm = normalizeCode(rawRef);
+            if (!refNorm || refNorm === 'direct') return false;
+            if (sponsorCodes.has(refNorm)) return true;
+            const refDigits = cleanDigits(rawRef);
+            if (refDigits && sponsorDigits.has(refDigits)) return true;
+            return false;
+        }
+
+        function updateInviteDisplay() {
+            document.getElementById('codeSpan').innerText = myInviteCode || "---";
+            document.getElementById('linkSpan').innerText = baseInviteURL + encodeURIComponent(myInviteCode);
+        }
+
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            alert("✅ Lien de parrainage copié !");
+        }
+
+        function copyInvite() {
+            const linkText = document.getElementById('linkSpan').innerText;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(linkText)
+                    .then(() => alert("✅ Lien de parrainage copié !"))
+                    .catch(() => fallbackCopy(linkText));
+            } else {
+                fallbackCopy(linkText);
+            }
+        }
+
+        async function loadTeam(lvl) {
+            [1, 2, 3].forEach(n => {
+                document.getElementById('btn' + n).classList.toggle('tab-active', n === lvl);
+                document.getElementById('btn' + n).classList.toggle('text-gray-400', n !== lvl);
+            });
+
+            const list = document.getElementById('membersList');
+            list.innerHTML = `<p class="text-center py-10 text-[10px] font-bold text-gray-400 uppercase">Synchronisation...</p>`;
+
+            try {
+                const [resUsers, resComm] = await Promise.all([
+                    fetch(`${dbURL}/utilisateurs.json`),
+                    fetch(`${dbURL}/commissions/${encodeURIComponent(session.firebaseId)}.json`).catch(() => null)
+                ]);
+
+                const allUsers = await resUsers.json();
+                const commLogs = resComm && resComm.ok ? await resComm.json() : null;
+
+                if (!allUsers || typeof allUsers !== 'object') {
+                    list.innerHTML = `<div class="flex flex-col items-center justify-center py-10 opacity-50">
+                        <i class="fa-solid fa-user-group text-4xl mb-3 text-gray-500"></i>
+                        <p class="text-[10px] font-black uppercase text-gray-400">Aucun membre au niveau ${lvl}</p>
+                    </div>`;
+                    document.getElementById('totalTeam').innerText = "0";
+                    document.getElementById('totalComm').innerText = "0 CDF";
+                    return;
+                }
+
+                const me = currentUserData || allUsers[session.firebaseId] || {};
+                const myCodes = getUserRefKeys(session.firebaseId, me);
+                const myDigits = getUserDigitsSet(me);
+                if (myInviteCode) myCodes.add(normalizeCode(myInviteCode));
+
+                const visited = new Set([normalizeCode(session.firebaseId)]);
+
+                // Niveau 1
+                const lvl1Entries = [];
+                for (const [id, user] of Object.entries(allUsers)) {
+                    if (!visited.has(normalizeCode(id)) && isSponsoredBy(user, myCodes, myDigits)) {
+                        visited.add(normalizeCode(id));
+                        lvl1Entries.push([id, user]);
+                    }
+                }
+
+                // Niveau 2
+                const lvl1Codes = new Set();
+                const lvl1Digits = new Set();
+                lvl1Entries.forEach(([id, user]) => {
+                    getUserRefKeys(id, user).forEach(k => lvl1Codes.add(k));
+                    getUserDigitsSet(user).forEach(d => lvl1Digits.add(d));
+                });
+
+                const lvl2Entries = [];
+                for (const [id, user] of Object.entries(allUsers)) {
+                    if (!visited.has(normalizeCode(id)) && isSponsoredBy(user, lvl1Codes, lvl1Digits)) {
+                        visited.add(normalizeCode(id));
+                        lvl2Entries.push([id, user]);
+                    }
+                }
+
+                // Niveau 3
+                const lvl2Codes = new Set();
+                const lvl2Digits = new Set();
+                lvl2Entries.forEach(([id, user]) => {
+                    getUserRefKeys(id, user).forEach(k => lvl2Codes.add(k));
+                    getUserDigitsSet(user).forEach(d => lvl2Digits.add(d));
+                });
+
+                const lvl3Entries = [];
+                for (const [id, user] of Object.entries(allUsers)) {
+                    if (!visited.has(normalizeCode(id)) && isSponsoredBy(user, lvl2Codes, lvl2Digits)) {
+                        visited.add(normalizeCode(id));
+                        lvl3Entries.push([id, user]);
+                    }
+                }
+
+                const selectedEntries = lvl === 1 ? lvl1Entries : (lvl === 2 ? lvl2Entries : lvl3Entries);
+
+                // Mapping des commissions par membre depuis /commissions/<id>
+                const levelLabel = `LV${lvl}`;
+                const hasCommLogs = commLogs && typeof commLogs === 'object';
+                let totalFromLogs = 0;
+                const commByMember = {};
+
+                if (hasCommLogs) {
+                    for (const log of Object.values(commLogs)) {
+                        if (!log || typeof log !== 'object') continue;
+                        if (normalizeCode(log.niveau) === normalizeCode(levelLabel)) {
+                            const amount = Number(log.commission) || 0;
+                            totalFromLogs += amount;
+                            const fromRaw = normalizeCode(log.de);
+                            if (fromRaw) {
+                                commByMember[fromRaw] = (commByMember[fromRaw] || 0) + amount;
+                            }
+                            if (/^[\+\d\s\-()]+$/.test(String(log.de || ''))) {
+                                const fromDigits = cleanDigits(log.de);
+                                if (fromDigits && fromDigits !== fromRaw) {
+                                    commByMember[fromDigits] = (commByMember[fromDigits] || 0) + amount;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (selectedEntries.length === 0) {
+                    list.innerHTML = `<div class="flex flex-col items-center justify-center py-10 opacity-50">
+                        <i class="fa-solid fa-user-group text-4xl mb-3 text-gray-500"></i>
+                        <p class="text-[10px] font-black uppercase text-gray-400">Aucun membre au niveau ${lvl}</p>
+                    </div>`;
+                } else {
+                    list.innerHTML = "";
+                    selectedEntries.forEach(([mId, m]) => {
+                        const maskPhone = m.telephone ? m.telephone.substring(0, 7) + "****" : "---";
+                        const mRaw = normalizeCode(m.telephone || m.phone || mId);
+                        const mDigits = cleanDigits(m.telephone || m.phone);
+                        const mIdNorm = normalizeCode(mId);
+
+                        const memberComm = hasCommLogs
+                            ? (commByMember[mDigits] || commByMember[mRaw] || commByMember[mIdNorm] || 0)
+                            : (Number(m.commissionsGenerees) || 0);
+
+                        list.innerHTML += `
+                            <div class="member-item">
+                                <div>
+                                    <p class="text-xs font-black text-white">${maskPhone}</p>
+                                    <p class="text-[9px] text-gray-400 font-bold uppercase">${m.dateInscription || 'Membre Actif'}</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs font-black text-blue-500">+${memberComm.toLocaleString('fr-FR')} CDF</p>
+                                    <p class="text-[8px] text-gray-400 font-black uppercase">Commission</p>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+
+                const storedLevelGain = Number(me[`totalGainsLV${lvl}`]) || 0;
+                let totalCommCalculated = hasCommLogs ? Math.max(totalFromLogs, storedLevelGain) : storedLevelGain;
+
+                if (!hasCommLogs && storedLevelGain === 0) {
+                    selectedEntries.forEach(([, m]) => {
+                        const legacyVal = Number(m.commissionsGenerees) || 0;
+                        if (lvl === 1) totalCommCalculated += legacyVal;
+                        else if (lvl === 2) totalCommCalculated += legacyVal * 0.08;
+                    });
+                }
+
+                document.getElementById('totalTeam').innerText = selectedEntries.length;
+                document.getElementById('totalComm').innerText = totalCommCalculated.toLocaleString('fr-FR') + " CDF";
+
+            } catch (e) {
+                console.error(e);
+                list.innerHTML = `<p class="text-center py-10 text-[10px] font-bold text-red-500 uppercase">Erreur de chargement</p>`;
+            }
+        }
+
+        async function initTeam() {
+            myInviteCode = session && session.telephone ? generateSixLetterCode(session.telephone) : "";
+            updateInviteDisplay();
+
+            try {
+                const res = await fetch(`${dbURL}/utilisateurs/${encodeURIComponent(session.firebaseId)}.json`);
+                currentUserData = await res.json();
+
+                if (!currentUserData) {
+                    localStorage.removeItem('sonny_session');
+                    window.location.href = "index.html";
+                    return;
+                }
+
+                if (currentUserData.inviteCode) {
+                    myInviteCode = normalizeCode(currentUserData.inviteCode);
+                } else if (currentUserData.myInviteCode) {
+                    myInviteCode = normalizeCode(currentUserData.myInviteCode);
+                }
+                updateInviteDisplay();
+            } catch (e) {
+                console.error("Erreur lors du chargement du profil :", e);
+            }
+
+            loadTeam(1);
+        }
+
+        window.onload = initTeam;
+    </script>
+</body>
+</html>
