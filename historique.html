@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raeno | Historique</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { background: #0a0a0a; font-family: 'Poppins', sans-serif; color: #ffffff; }
+        
+        .profile-header {
+            background: linear-gradient(135deg, rgba(10, 10, 10, 0.88), rgba(37, 99, 235, 0.85)), url('IMG_7280.jpeg');
+            background-size: cover; background-position: center;
+            height: 180px; color: white; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            border-bottom-left-radius: 2.5rem; border-bottom-right-radius: 2.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .tab-btn { flex: 1; padding: 15px; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; border-radius: 1rem; color: #9ca3af; border: 2px solid transparent; }
+        .tab-active { background: #2563eb; color: #ffffff; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35); }
+        .trans-card { background: #111827; border-radius: 1.5rem; padding: 20px; border: 1px solid #1f2937; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); transition: border-color 0.2s; }
+        .trans-card:hover { border-color: #3b82f6; }
+        .status-badge { font-size: 8px; font-weight: 900; padding: 5px 12px; border-radius: 50px; text-transform: uppercase; }
+        
+        .badge-attente, .badge-enattente { background: rgba(217, 119, 6, 0.15); color: #fbbf24; border: 1px solid rgba(217, 119, 6, 0.35); } 
+        .badge-approuvé, .badge-approuve { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); } 
+        .badge-rejeté, .badge-rejete { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: #0a0a0a; display: flex; justify-content: space-around;
+            padding: 15px 0; border-top: 1px solid #1f2937; z-index: 1000;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
+        }
+        .nav-link { text-align: center; color: #9ca3af; font-size: 11px; text-decoration: none; font-weight: bold; transition: color 0.2s; }
+        .nav-link.active { color: #3b82f6; }
+    </style>
+</head>
+<body class="pb-28">
+
+    <div class="profile-header text-center mb-8">
+        <h1 class="text-xl font-black uppercase tracking-tight">Historique</h1>
+        <p class="text-[9px] font-bold opacity-90 uppercase tracking-[0.3em] mt-1 text-blue-200">Suivi des transactions</p>
+    </div>
+
+    <div class="px-5">
+        <div class="bg-[#111827] p-1.5 rounded-[1.25rem] flex mb-6 border border-[#1f2937] shadow-inner">
+            <button type="button" id="btnRecharge" onclick="switchTab('recharge')" class="tab-btn tab-active">Dépôts</button>
+            <button type="button" id="btnRetrait" onclick="switchTab('retrait')" class="tab-btn">Retraits</button>
+        </div>
+
+        <div id="transactionList" class="min-h-[400px]">
+            <div class="text-center py-20 opacity-50">
+                <i class="fa-solid fa-circle-notch fa-spin text-3xl text-blue-500"></i>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-house text-xl mb-1"></i><br>Accueil</a>
+        <a href="produit.html" class="nav-link"><i class="fa-solid fa-server text-xl mb-1"></i><br>Produits</a>
+        <a href="equipe.html" class="nav-link"><i class="fa-solid fa-users text-xl mb-1"></i><br>Équipe</a>
+        <a href="compte.html" class="nav-link active"><i class="fa-solid fa-user text-xl mb-1"></i><br>Compte</a>
+    </nav>
+
+    <script>
+        const session = JSON.parse(localStorage.getItem('sonny_session'));
+        const dbURL = "https://sonyy-9b565-default-rtdb.firebaseio.com";
+
+        if(!session) window.location.href = "index.html";
+
+        async function switchTab(type) {
+            // Gestion visuelle active/inactive des boutons
+            document.getElementById('btnRecharge').className = (type === 'recharge' ? 'tab-btn tab-active' : 'tab-btn');
+            document.getElementById('btnRetrait').className = (type === 'retrait' ? 'tab-btn tab-active' : 'tab-btn');
+            
+            const listContainer = document.getElementById('transactionList');
+            listContainer.innerHTML = '<div class="text-center py-20 opacity-50"><i class="fa-solid fa-circle-notch fa-spin text-3xl text-blue-500"></i></div>';
+
+            try {
+                const endpoint = type === 'recharge' ? 'recharges' : 'retraits';
+                const res = await fetch(`${dbURL}/${endpoint}.json`);
+                const allData = await res.json();
+                
+                listContainer.innerHTML = ""; 
+
+                let userTransactions = [];
+
+                if(allData) {
+                    for(let id in allData) {
+                        if(allData[id] && allData[id].userId === session.firebaseId) {
+                            userTransactions.push(allData[id]);
+                        }
+                    }
+                }
+
+                if(userTransactions.length === 0) {
+                    listContainer.innerHTML = `
+                        <div class="flex flex-col items-center justify-center py-24 opacity-50">
+                            <i class="fa-solid fa-box-open text-4xl mb-3 text-gray-600"></i>
+                            <p class="text-[10px] font-black uppercase tracking-widest text-gray-400">Aucune transaction</p>
+                        </div>`;
+                    return;
+                }
+
+                // Affichage trié (Plus récent au plus ancien)
+                userTransactions.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+
+                userTransactions.forEach(item => {
+                    const statusText = item.status || "EN ATTENTE";
+                    // Nettoyage de la chaîne pour matcher les classes CSS (ex: "en attente" -> "enattente")
+                    const cleanStatus = statusText.toLowerCase().replace(/\s+/g, '');
+                    const statusClass = "badge-" + cleanStatus;
+                    
+                    const dateAffichage = item.date
+                        ? new Date(item.date).toLocaleDateString('fr-FR', {
+                            day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+                          })
+                        : 'Date inconnue';
+
+                    const montant = Number(item.montant) || 0;
+                    const via = type === 'recharge' ? (item.reseau || 'Mobile Money') : (item.retraitReseau || 'Mobile Money');
+                    const infoDroite = type === 'recharge' ? 'ID: VERIF' : (item.receveurNum || item.retraitPhone || 'Compte lié');
+
+                    listContainer.innerHTML += `
+                        <div class="trans-card">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <p class="text-[9px] font-black uppercase text-gray-400 mb-1 tracking-tight">${dateAffichage}</p>
+                                    <p class="text-xl font-black text-white tracking-tighter">${montant.toLocaleString('fr-FR')} <span class="text-[10px] text-gray-400 font-bold">CDF</span></p>
+                                </div>
+                                <span class="status-badge ${statusClass}">${statusText}</span>
+                            </div>
+                            <div class="bg-[#0a0a0a] p-3.5 rounded-xl flex items-center justify-between border border-[#1f2937]">
+                                <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest">Via : ${via}</p>
+                                <p class="text-[10px] font-black text-blue-500 font-mono italic">${infoDroite}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+
+            } catch (e) {
+                console.error(e);
+                listContainer.innerHTML = `<p class="text-center text-rose-400 text-[10px] font-bold py-10">Erreur de chargement. Vérifiez votre connexion.</p>`;
+            }
+        }
+
+        window.onload = () => switchTab('recharge');
+    </script>
+</body>
+</html>
