@@ -1,0 +1,24 @@
+{
+  "name": "Raeno VIP Investissement",
+  "short_name": "Raeno",
+  "description": "Application d'investissement et de gestion Raeno",
+  "start_url": "/Raeno/",
+  "scope": "/Raeno/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "AE62A16E-A926-43B3-8A07-10F7AA724718.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "AE62A16E-A926-43B3-8A07-10F7AA724718.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
