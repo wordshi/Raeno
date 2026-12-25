@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raeno | Confirmation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #0a0a0a; font-family: 'Poppins', sans-serif; margin: 0; padding-bottom: 50px; color: #ffffff; }
+        
+        .profile-header {
+            background: linear-gradient(135deg, rgba(10, 10, 10, 0.88), rgba(37, 99, 235, 0.85)), url('IMG_7280.jpeg');
+            background-size: cover; background-position: center;
+            height: 200px; color: white; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            border-bottom-left-radius: 2.5rem; border-bottom-right-radius: 2.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .input-area { 
+            background: #111827; border: 1px solid #1f2937; border-radius: 1.25rem; 
+            width: 100%; outline: none; transition: 0.25s; font-weight: 600; color: #ffffff;
+        }
+        .input-area::placeholder { color: #6b7280; }
+        .input-area:focus { border-color: #2563eb; background: #111827; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25); }
+
+        .btn-gradient {
+            background: #2563eb;
+            transition: all 0.25s;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        }
+        .btn-gradient:hover { background: #1d4ed8; }
+        .btn-gradient:active { transform: scale(0.97); }
+    </style>
+</head>
+<body>
+
+    <!-- Section En-tête -->
+    <div class="profile-header text-center mb-6">
+        <div class="mb-2 inline-block p-2.5 bg-black/30 rounded-full backdrop-blur-md border border-white/20">
+            <i class="fa-solid fa-shield-halved text-xl text-blue-200"></i>
+        </div>
+        <h1 class="text-xl font-black uppercase tracking-tight">Vérification</h1>
+        <p class="text-[9px] font-bold opacity-90 uppercase tracking-[0.3em] mt-1 text-blue-200">Dernière étape de recharge</p>
+    </div>
+
+    <div class="px-5">
+        <!-- Récapitulatif de la transaction -->
+        <div class="bg-[#111827] p-5 rounded-2xl shadow-sm border border-[#1f2937] mb-5 flex justify-between items-center relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-2 opacity-10 text-blue-500"><i class="fa-solid fa-money-bill-transfer text-4xl"></i></div>
+            <div class="text-left">
+                <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Montant envoyé</p>
+                <p id="resAmt" class="text-xl font-black text-white tracking-tighter">0 CDF</p>
+            </div>
+            <div class="text-right">
+                <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Réseau utilisé</p>
+                <p id="resNet" class="text-xs font-black text-blue-500 uppercase italic tracking-wider">---</p>
+            </div>
+        </div>
+
+        <!-- Formulaire de validation -->
+        <div class="space-y-4">
+            <div>
+                <label class="text-[9px] font-black uppercase text-gray-400 ml-2 mb-2 block tracking-widest">
+                    <i class="fa-solid fa-envelope-open-text mr-1 text-blue-500"></i> Message de confirmation SMS
+                </label>
+                <textarea id="proofMessage" rows="5" placeholder="Collez ici l'intégralité du SMS reçu après votre transfert de fonds..." 
+                class="input-area p-4 text-xs leading-relaxed shadow-inner"></textarea>
+            </div>
+
+            <div>
+                <label class="text-[9px] font-black uppercase text-gray-400 ml-2 mb-2 block tracking-widest">
+                    <i class="fa-solid fa-mobile-screen mr-1 text-blue-500"></i> Votre numéro expéditeur
+                </label>
+                <input type="tel" id="userPhone" placeholder="Ex: 08XXXXXXXX" 
+                class="input-area p-3.5 text-xs font-bold shadow-inner">
+            </div>
+
+            <!-- Note d'information sécurisée -->
+            <div class="bg-blue-950/40 border-l-4 border-blue-600 p-4 rounded-2xl mb-5 border border-blue-600/30">
+                <div class="flex gap-3">
+                    <i class="fa-solid fa-circle-info text-blue-400 mt-0.5 text-xs"></i>
+                    <p class="text-[10px] text-gray-200 font-bold leading-relaxed uppercase tracking-tight">
+                        Le système décode de manière automatique l'identifiant unique (ID) de transaction inclus dans le message. Tout usage de preuve falsifiée conduira à la restriction irréversible de votre compte.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Bouton de validation -->
+            <button onclick="validerRecharge()" id="btnSubmit" class="btn-gradient w-full text-white py-4 rounded-2xl font-black uppercase tracking-wider text-[10px] shadow-md">
+                Confirmer le dépôt
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const session = JSON.parse(localStorage.getItem('sonny_session'));
+        const data = JSON.parse(localStorage.getItem('temp_recharge'));
+        const dbURL = "https://sonyy-9b565-default-rtdb.firebaseio.com";
+
+        if(!data || !session) window.location.href = "recharge.html";
+
+        document.getElementById('resAmt').innerText = data.amount.toLocaleString() + " CDF";
+        document.getElementById('resNet').innerText = data.method;
+
+        async function validerRecharge() {
+            const proof = document.getElementById('proofMessage').value.trim();
+            const phone = document.getElementById('userPhone').value.trim();
+            const btn = document.getElementById('btnSubmit');
+
+            if(proof.length < 15 || phone.length < 9) {
+                alert("❌ Erreur : Veuillez copier le message SMS officiel complet et saisir un numéro valide.");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.className = "w-full bg-[#1f2937] text-gray-400 py-4 rounded-2xl font-black uppercase tracking-wider text-[10px] cursor-not-allowed text-center";
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Analyse cryptographique...';
+
+            const rechargeRequest = {
+                userId: session.firebaseId,
+                telephoneCompte: session.telephone,
+                numeroExpediteur: phone,
+                montant: data.amount,
+                reseau: data.method,
+                messagePreuve: proof,
+                date: new Date().toISOString(),
+                status: "EN ATTENTE",
+                vu: false
+            };
+
+            try {
+                const response = await fetch(`${dbURL}/recharges.json`, {
+                    method: 'POST',
+                    body: JSON.stringify(rechargeRequest)
+                });
+
+                if(response.ok) {
+                    alert("✅ Demande reçue avec succès ! Votre solde sera ajusté immédiatement après authentification de l'ID réseau (5 à 30 minutes).");
+                    localStorage.removeItem('temp_recharge');
+                    window.location.href = "compte.html";
+                } else {
+                    throw new Error();
+                }
+            } catch (e) {
+                alert("❌ Connexion interrompue. Veuillez vérifier votre réseau internet et valider à nouveau.");
+                btn.disabled = false;
+                btn.className = "btn-gradient w-full text-white py-4 rounded-2xl font-black uppercase tracking-wider text-[10px] shadow-md";
+                btn.innerHTML = "Réessayer la validation";
+            }
+        }
+    </script>
+</body>
+</html>
