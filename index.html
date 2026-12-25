@@ -4,8 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Raeno - Connexion</title>
+
     <!-- Lien indispensable pour PWABuilder / Application Android -->
     <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Raeno">
+    <link rel="icon" type="image/png" href="AE62A16E-A926-43B3-8A07-10F7AA724718.png">
+    <link rel="apple-touch-icon" href="AE62A16E-A926-43B3-8A07-10F7AA724718.png">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; }
@@ -22,6 +31,7 @@
         .prefix-phone { color: #888; font-size: 14px; margin-right: 5px; }
         .btn-submit { width: 100%; background: #2563eb; color: #fff; border: none; padding: 14px; border-radius: 30px; font-size: 16px; font-weight: 500; cursor: pointer; text-align: center; margin-top: 20px; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35); }
         .btn-submit:active { opacity: 0.8; }
+        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
         .auth-footer { text-align: center; margin-top: 25px; font-size: 13px; color: #aaa; }
         .auth-footer a { color: #3b82f6; text-decoration: none; font-weight: 600; }
     </style>
@@ -34,23 +44,23 @@
 
     <div class="main-container">
         <div class="form-group">
-            <label class="form-label">Mobile</label>
+            <label class="form-label" for="phone">Mobile</label>
             <div class="input-wrapper">
                 <i class="fas fa-mobile-alt input-icon"></i>
                 <span class="prefix-phone">+243</span>
-                <input type="tel" id="phone" class="form-input" placeholder="Veuillez entrer votre numéro mobile" maxlength="10">
+                <input type="tel" id="phone" class="form-input" placeholder="Veuillez entrer votre numéro mobile" maxlength="10" autocomplete="tel">
             </div>
         </div>
 
         <div class="form-group">
-            <label class="form-label">Mot De Passe</label>
+            <label class="form-label" for="password">Mot De Passe</label>
             <div class="input-wrapper">
                 <i class="fas fa-lock input-icon"></i>
-                <input type="password" id="password" class="form-input" placeholder="S'il vous plaît mot de passe d'entrée">
+                <input type="password" id="password" class="form-input" placeholder="S'il vous plaît mot de passe d'entrée" autocomplete="current-password">
             </div>
         </div>
 
-        <button type="button" class="btn-submit" onclick="loginUser()">
+        <button type="button" id="btnLogin" class="btn-submit" onclick="loginUser()">
             Se connecter
         </button>
 
@@ -63,7 +73,8 @@
         const dbUrl = "https://sonyy-9b565-default-rtdb.firebaseio.com";
 
         async function loginUser() {
-            let phoneInput = document.getElementById('phone').value.trim();
+            const btn = document.getElementById('btnLogin');
+            let phoneInput = document.getElementById('phone').value.replace(/\s+/g, '').trim();
             const password = document.getElementById('password').value.trim();
 
             if (!phoneInput || phoneInput.length < 9) {
@@ -71,8 +82,8 @@
                 return;
             }
 
-            if(!phoneInput.startsWith("+243")) {
-                if(phoneInput.startsWith("0")) phoneInput = "+243" + phoneInput.substring(1);
+            if (!phoneInput.startsWith("+243")) {
+                if (phoneInput.startsWith("0")) phoneInput = "+243" + phoneInput.substring(1);
                 else phoneInput = "+243" + phoneInput;
             }
 
@@ -81,8 +92,12 @@
                 return;
             }
 
+            btn.disabled = true;
+            btn.innerText = "Connexion...";
+
             try {
                 const res = await fetch(`${dbUrl}/utilisateurs.json`);
+                if (!res.ok) throw new Error("Erreur HTTP : " + res.status);
                 const allUsers = await res.json();
 
                 let foundUserKey = null;
@@ -90,7 +105,7 @@
 
                 if (allUsers) {
                     for (let key in allUsers) {
-                        if (allUsers[key].telephone === phoneInput) {
+                        if (allUsers[key] && allUsers[key].telephone === phoneInput) {
                             foundUserKey = key;
                             foundUserData = allUsers[key];
                             break;
@@ -100,6 +115,8 @@
 
                 if (!foundUserData) {
                     alert("Ce numéro de compte n'existe pas. Veuillez vous inscrire.");
+                    btn.disabled = false;
+                    btn.innerText = "Se connecter";
                     return;
                 }
 
@@ -108,6 +125,8 @@
 
                 if (userPassword !== password) {
                     alert("Mot de passe incorrect.");
+                    btn.disabled = false;
+                    btn.innerText = "Se connecter";
                     return;
                 }
 
@@ -124,7 +143,24 @@
             } catch (err) {
                 console.error("Erreur technique :", err);
                 alert("Impossible de contacter le serveur de base de données.");
+                btn.disabled = false;
+                btn.innerText = "Se connecter";
             }
+        }
+
+        // Validation avec la touche Entrée du clavier
+        ['phone', 'password'].forEach((id) => {
+            document.getElementById(id).addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') loginUser();
+            });
+        });
+
+        // Enregistrement du Service Worker pour l'application Android (PWA)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js', { scope: './' })
+                    .catch((err) => console.error('Erreur Service Worker :', err));
+            });
         }
     </script>
 </body>
