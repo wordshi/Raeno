@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raeno | Mes Produits</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #0a0a0a; font-family: 'Poppins', sans-serif; padding-bottom: 120px; color: #ffffff; }
+        .my-card { background: #111827; border-radius: 1.5rem; overflow: hidden; margin-bottom: 20px; border: 1px solid #1f2937; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35); transition: border-color 0.2s; }
+        .my-card:hover { border-color: #3b82f6; }
+        .my-img { width: 100%; height: 180px; object-fit: cover; background-color: #0f172a; }
+        .btn-collect { background: #2563eb; color: white; width: 100%; padding: 14px; border-radius: 1rem; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); transition: background 0.2s, transform 0.1s; }
+        .btn-collect:hover { background: #1d4ed8; }
+        .btn-collect:active { transform: scale(0.98); }
+        .btn-disabled { background: #1f2937; color: #6b7280; width: 100%; padding: 14px; border-radius: 1rem; font-weight: 800; font-size: 13px; text-transform: uppercase; cursor: not-allowed; border: 1px solid #374151; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0a0a0a; display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid #1f2937; z-index: 1000; box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4); }
+        .nav-link { text-align: center; color: #9ca3af; font-size: 11px; text-decoration: none; font-weight: bold; transition: color 0.2s; }
+        .nav-link.active { color: #3b82f6; }
+    </style>
+</head>
+<body class="p-5">
+
+    <div class="mb-6 pt-2 flex items-center gap-3.5">
+        <button type="button" onclick="window.location.href='produit.html'" class="w-10 h-10 rounded-xl bg-[#111827] border border-[#1f2937] flex items-center justify-center text-white text-base shadow-sm active:scale-95 transition-all"><i class="fa-solid fa-arrow-left"></i></button>
+        <div>
+            <h1 class="text-xl font-black tracking-tight text-white uppercase">MES INVESTISSEMENTS</h1>
+            <p class="text-gray-400 text-[10px] font-bold uppercase tracking-widest">Récolte disponible toutes les 24 heures</p>
+        </div>
+    </div>
+
+    <!-- Zone d'affichage des produits actifs -->
+    <div id="my-products-container" class="space-y-4">
+        <p id="loading-msg" class="text-center text-gray-400 font-medium py-10">Chargement de vos produits...</p>
+    </div>
+
+    <!-- Barre de navigation inférieure -->
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-link">
+            <i class="fa-solid fa-house text-xl mb-1"></i><br><span class="text-[10px] font-bold">Accueil</span>
+        </a>
+        <a href="produit.html" class="nav-link active">
+            <i class="fa-solid fa-server text-xl mb-1"></i><br><span class="text-[10px] font-bold">Produits</span>
+        </a>
+        <a href="equipe.html" class="nav-link">
+            <i class="fa-solid fa-users text-xl mb-1"></i><br><span class="text-[10px] font-bold">Équipe</span>
+        </a>
+        <a href="compte.html" class="nav-link">
+            <i class="fa-solid fa-user text-xl mb-1"></i><br><span class="text-[10px] font-bold">Compte</span>
+        </a>
+    </nav>
+
+    <script>
+        const DAY_MS = 24 * 60 * 60 * 1000;
+        const DEFAULT_CYCLE_DAYS = 22;
+
+        const session = JSON.parse(localStorage.getItem('sonny_session'));
+        const dbURL = "https://sonyy-9b565-default-rtdb.firebaseio.com";
+
+        if (!session || !session.firebaseId) {
+            window.location.href = "index.html";
+        }
+
+        function parseTimestamp(val) {
+            if (!val) return null;
+            const num = Number(val);
+            if (!isNaN(num) && num > 0) return num;
+            const parsed = Date.parse(val);
+            return isNaN(parsed) ? null : parsed;
+        }
+
+        function getProductCycleState(prod, nowMs) {
+            const startTs = parseTimestamp(prod.dateAchat) || nowMs;
+            const cycleDays = Number(prod.dureeJours) || DEFAULT_CYCLE_DAYS;
+            const maxEndTs = startTs + (cycleDays * DAY_MS);
+            const expireTs = parseTimestamp(prod.expireLe) || maxEndTs;
+            const finalEndTs = Math.min(expireTs, maxEndTs);
+            const lastCollectTs = parseTimestamp(prod.dernierCollecte) || startTs;
+            const effectiveNow = Math.min(nowMs, finalEndTs);
+
+            const isExpired = nowMs >= finalEndTs;
+            const daysToCollect = effectiveNow > lastCollectTs
+                ? Math.floor((effectiveNow - lastCollectTs) / DAY_MS)
+                : 0;
+            const nextCollectTs = Math.min(lastCollectTs + (daysToCollect * DAY_MS), finalEndTs);
+            const diffHours = Math.max(0, (effectiveNow - lastCollectTs) / (1000 * 60 * 60));
+
+            return {
+                lastCollectTs,
+                finalEndTs,
+                isExpired,
+                daysToCollect,
+                nextCollectTs,
+                diffHours
+            };
+        }
+
+        async function loadMyProducts() {
+            const container = document.getElementById('my-products-container');
+            try {
+                const iRes = await fetch(`${dbURL}/investissements/${encodeURIComponent(session.firebaseId)}.json`);
+                const products = await iRes.json();
+
+                if (!products || Object.keys(products).length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-16 bg-[#111827] rounded-[2rem] p-6 border border-dashed border-[#374151] shadow-sm">
+                            <i class="fa-solid fa-server text-4xl text-gray-600 mb-3"></i>
+                            <p class="text-gray-400 text-xs font-semibold">Vous n'avez pas encore de produit actif.</p>
+                            <button type="button" onclick="window.location.href='produit.html'" class="mt-4 bg-blue-600 hover:bg-blue-500 text-white font-bold px-6 py-2.5 rounded-xl text-[10px] uppercase tracking-wider shadow-md shadow-blue-600/25 transition-all">Visiter la boutique</button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = "";
+                const nowMs = Date.now();
+
+                for (const [key, prod] of Object.entries(products)) {
+                    if (!prod || typeof prod !== 'object') continue;
+
+                    const daily = Number(prod.gainJournalier) || 0;
+                    const state = getProductCycleState(prod, nowMs);
+                    const lastCollectDate = new Date(state.lastCollectTs);
+                    const safeKey = String(key).replace(/['"\\]/g, '');
+
+                    let badgeHtml = `<span class="text-[9px] bg-blue-950/60 text-blue-400 border border-blue-600/30 px-3 py-1 rounded-full font-black uppercase tracking-wider">Actif</span>`;
+                    if (state.isExpired) {
+                        badgeHtml = `<span class="text-[9px] bg-red-950/40 text-red-400 border border-red-800/40 px-3 py-1 rounded-full font-black uppercase tracking-wider">Expiré</span>`;
+                    }
+
+                    let actionButton = "";
+
+                    if (state.daysToCollect >= 1 && daily > 0) {
+                        const claimable = daily * state.daysToCollect;
+                        const labelSuffix = state.daysToCollect > 1 ? ` (${state.daysToCollect}j)` : "";
+                        actionButton = `<button type="button" onclick="collecterGain('${safeKey}', this)" class="btn-collect">Récolter ${claimable.toLocaleString('fr-FR')} CDF${labelSuffix}</button>`;
+                    } else if (state.isExpired) {
+                        actionButton = `<button type="button" class="btn-disabled" disabled>Pack Expiré</button>`;
+                    } else {
+                        const remainingHours = Math.max(1, Math.ceil(24 - state.diffHours));
+                        actionButton = `<button type="button" class="btn-disabled" disabled><i class="fa-solid fa-clock mr-1.5"></i> Prochaine récolte dans ${remainingHours}h</button>`;
+                    }
+
+                    container.innerHTML += `
+                        <div class="my-card">
+                            <img src="${prod.img || 'IMG_7280.jpeg'}" alt="${prod.nom || 'Produit Raeno'}" class="my-img">
+                            <div class="p-5">
+                                <div class="flex justify-between items-center mb-3">
+                                    <h2 class="font-black text-base uppercase text-white tracking-tight">${prod.nom || 'Raeno VIP'}</h2>
+                                    ${badgeHtml}
+                                </div>
+                                <div class="text-xs text-gray-400 space-y-2 mb-4 bg-[#0a0a0a] p-3.5 rounded-2xl border border-[#1f2937]">
+                                    <div class="flex justify-between"><span>Production 24h :</span> <strong class="text-blue-400 font-bold">${daily.toLocaleString('fr-FR')} CDF</strong></div>
+                                    <div class="flex justify-between"><span>Dernière collecte :</span> <strong class="text-white font-bold">${lastCollectDate.toLocaleDateString('fr-FR')}</strong></div>
+                                </div>
+                                ${actionButton}
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (e) {
+                console.error(e);
+                container.innerHTML = `<p class="text-center text-rose-400 text-xs font-semibold py-10">Erreur de chargement. Vérifiez votre connexion.</p>`;
+            }
+        }
+
+        // Système de récolte sécurisé et synchronisé avec le cycle de 24h
+        async function collecterGain(prodKey, btnEl) {
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.className = "btn-disabled";
+                btnEl.innerText = "Traitement...";
+            }
+
+            try {
+                const uidEnc = encodeURIComponent(session.firebaseId);
+                const keyEnc = encodeURIComponent(prodKey);
+
+                // 1. Recharger le produit et le profil utilisateur actuels depuis Firebase
+                const [pRes, uRes] = await Promise.all([
+                    fetch(`${dbURL}/investissements/${uidEnc}/${keyEnc}.json`),
+                    fetch(`${dbURL}/utilisateurs/${uidEnc}.json`)
+                ]);
+
+                const prod = await pRes.json();
+                const user = await uRes.json();
+
+                if (!prod || !user) {
+                    alert("❌ Produit ou compte introuvable.");
+                    loadMyProducts();
+                    return;
+                }
+
+                const daily = Number(prod.gainJournalier) || 0;
+                const state = getProductCycleState(prod, Date.now());
+
+                if (state.daysToCollect < 1 || daily <= 0) {
+                    alert("⏳ Aucune récolte disponible pour le moment.");
+                    loadMyProducts();
+                    return;
+                }
+
+                const totalGain = daily * state.daysToCollect;
+
+                // 2. Avancer d'abord la date de dernière récolte pour éviter tout double crédit
+                const prodPatchRes = await fetch(`${dbURL}/investissements/${uidEnc}/${keyEnc}.json`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ dernierCollecte: new Date(state.nextCollectTs).toISOString() })
+                });
+                if (!prodPatchRes.ok) throw new Error("Échec de la mise à jour du produit.");
+
+                // 3. Mettre à jour le solde et le revenu cumulé dans Firebase
+                const nouveauSolde = (Number(user.solde) || 0) + totalGain;
+                const nouveauRevenu = (Number(user.revenuCumule) || 0) + totalGain;
+
+                const userPatchRes = await fetch(`${dbURL}/utilisateurs/${uidEnc}.json`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        solde: nouveauSolde,
+                        revenuCumule: nouveauRevenu
+                    })
+                });
+
+                if (!userPatchRes.ok) {
+                    // Tentative de restauration en cas d'échec réseau
+                    await fetch(`${dbURL}/investissements/${uidEnc}/${keyEnc}.json`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ dernierCollecte: new Date(state.lastCollectTs).toISOString() })
+                    });
+                    throw new Error("Échec du crédit sur le solde.");
+                }
+
+                alert(`✅ Récolte réussie ! +${totalGain.toLocaleString('fr-FR')} CDF ajoutés à votre solde.`);
+                loadMyProducts();
+            } catch (e) {
+                console.error(e);
+                alert("❌ Erreur lors de la récolte.");
+                loadMyProducts();
+            }
+        }
+
+        window.onload = loadMyProducts;
+    </script>
+</body>
+</html>
